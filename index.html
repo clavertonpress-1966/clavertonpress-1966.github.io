@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claverton Press — Smarter Marking with Excel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0d2340;
+    --ink-mid: #1e3a5f;
+    --ink-light: #2e5f8a;
+    --sky: #4a90c4;
+    --sky-pale: #e8f2fb;
+    --sky-mid: #b8d4ed;
+    --gold: #c9a84c;
+    --gold-pale: #fdf6e3;
+    --white: #ffffff;
+    --off-white: #f7f9fc;
+    --rule: #c5d8eb;
+    --text-body: #2c3e50;
+    --text-muted: #5a7a96;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 400;
+    color: var(--text-body);
+    background: var(--off-white);
+    line-height: 1.7;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--ink);
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    top: -120px; right: -120px;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(74,144,196,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--gold) 0%, var(--sky) 60%, transparent 100%);
+  }
+
+  .header-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 3.5rem 2rem 4rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .press-name {
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 300;
+    font-size: 0.78rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .press-name::before {
+    content: '';
+    display: inline-block;
+    width: 28px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    line-height: 1.15;
+    color: var(--white);
+    margin-bottom: 0.6rem;
+    max-width: 640px;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--sky-mid);
+  }
+
+  .subtitle {
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 300;
+    font-size: 1.05rem;
+    color: var(--sky-mid);
+    margin-bottom: 2.5rem;
+    max-width: 560px;
+    line-height: 1.5;
+  }
+
+  .header-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--gold);
+    color: var(--ink);
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+    padding: 0.75rem 1.6rem;
+    border-radius: 3px;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  .btn-primary:hover { background: #dbb95a; transform: translateY(-1px); }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: transparent;
+    color: var(--sky-mid);
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 400;
+    font-size: 0.9rem;
+    padding: 0.75rem 1.2rem;
+    border: 1px solid rgba(184,212,237,0.35);
+    border-radius: 3px;
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .btn-secondary:hover { border-color: var(--sky-mid); color: var(--white); }
+
+  /* ── SERIES BADGE ── */
+  .series-bar {
+    background: var(--sky-pale);
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    padding: 0.7rem 2rem;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .series-bar strong { color: var(--ink-mid); font-weight: 600; }
+
+  /* ── MAIN CONTENT ── */
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  /* ── ABOUT SECTION ── */
+  .about {
+    padding: 3.5rem 0 2.5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  @media (max-width: 620px) {
+    .about { grid-template-columns: 1fr; gap: 1.5rem; }
+  }
+
+  .about-text h2 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 400;
+    font-size: 1.65rem;
+    color: var(--ink);
+    margin-bottom: 1rem;
+    line-height: 1.25;
+  }
+
+  .about-text p {
+    font-size: 1rem;
+    color: var(--text-body);
+    margin-bottom: 1rem;
+    line-height: 1.75;
+  }
+
+  .about-text p:last-child { margin-bottom: 0; }
+
+  /* ── WHAT YOU GET ── */
+  .what-you-get {
+    background: var(--white);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 1.75rem;
+  }
+
+  .what-you-get h3 {
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 600;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sky);
+    margin-bottom: 1.2rem;
+  }
+
+  .what-you-get ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .what-you-get li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    font-size: 0.95rem;
+    color: var(--text-body);
+    line-height: 1.5;
+  }
+
+  .what-you-get li::before {
+    content: '';
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    margin-top: 0.45rem;
+    flex-shrink: 0;
+  }
+
+  /* ── DIVIDER ── */
+  .rule {
+    border: none;
+    border-top: 1px solid var(--rule);
+    margin: 0;
+  }
+
+  /* ── DOWNLOAD SECTION ── */
+  .download-section {
+    padding: 3rem 0;
+  }
+
+  .section-label {
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 300;
+    font-size: 0.75rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--sky);
+    margin-bottom: 1rem;
+  }
+
+  .download-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 400;
+    font-size: 1.65rem;
+    color: var(--ink);
+    margin-bottom: 0.6rem;
+  }
+
+  .download-section > p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+    max-width: 560px;
+  }
+
+  .download-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .download-card {
+    background: var(--white);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 1.5rem;
+    position: relative;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .download-card:hover {
+    border-color: var(--sky);
+    box-shadow: 0 4px 16px rgba(74,144,196,0.1);
+  }
+
+  .download-card.coming-soon {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  .card-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    border-radius: 2px;
+    margin-bottom: 0.9rem;
+  }
+
+  .tag-available { background: #e2f4ea; color: #1a6b3a; }
+  .tag-soon { background: #f0f0f0; color: #777; }
+
+  .download-card h4 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 400;
+    font-size: 1.05rem;
+    color: var(--ink);
+    margin-bottom: 0.4rem;
+    line-height: 1.3;
+  }
+
+  .download-card p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-bottom: 1.2rem;
+    line-height: 1.5;
+  }
+
+  .download-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--sky);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s;
+  }
+
+  .download-link:hover { border-color: var(--sky); }
+
+  .download-link svg { width: 14px; height: 14px; }
+
+  /* ── MAILING LIST ── */
+  .mailing-section {
+    background: var(--ink);
+    margin: 0 -2rem;
+    padding: 3rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mailing-section::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 320px; height: 320px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(74,144,196,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .mailing-inner {
+    max-width: 520px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .mailing-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 400;
+    font-size: 1.5rem;
+    color: var(--white);
+    margin-bottom: 0.5rem;
+  }
+
+  .mailing-section p {
+    font-size: 0.92rem;
+    color: var(--sky-mid);
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+  }
+
+  .mailing-form {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .mailing-form input[type="email"] {
+    flex: 1 1 240px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(184,212,237,0.3);
+    border-radius: 3px;
+    padding: 0.7rem 1rem;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.9rem;
+    color: var(--white);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .mailing-form input[type="email"]::placeholder { color: rgba(184,212,237,0.5); }
+  .mailing-form input[type="email"]:focus { border-color: var(--sky-mid); }
+
+  .mailing-form button {
+    background: var(--gold);
+    color: var(--ink);
+    border: none;
+    border-radius: 3px;
+    padding: 0.7rem 1.4rem;
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .mailing-form button:hover { background: #dbb95a; }
+
+  .form-note {
+    font-size: 0.78rem;
+    color: rgba(184,212,237,0.5);
+    margin-top: 0.75rem;
+  }
+
+  /* ── SERIES SECTION ── */
+  .series-section {
+    padding: 3.5rem 0;
+  }
+
+  .series-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 400;
+    font-size: 1.65rem;
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+  }
+
+  .series-section > p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+  }
+
+  .series-books {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .series-book {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.25rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--white);
+    transition: background 0.15s;
+  }
+
+  .series-book + .series-book { border-top: 1px solid var(--rule); }
+  .series-book:hover { background: var(--sky-pale); }
+
+  .book-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--rule);
+    line-height: 1;
+    min-width: 2rem;
+    padding-top: 0.1rem;
+  }
+
+  .series-book.current .book-num { color: var(--sky); }
+
+  .book-info h4 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 400;
+    font-size: 1rem;
+    color: var(--ink);
+    margin-bottom: 0.25rem;
+    line-height: 1.3;
+  }
+
+  .book-info p {
+    font-size: 0.87rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .book-status {
+    margin-left: auto;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    border-radius: 2px;
+    white-space: nowrap;
+    align-self: flex-start;
+    margin-top: 0.15rem;
+  }
+
+  .status-now { background: #e2f4ea; color: #1a6b3a; }
+  .status-soon { background: #f0f0f0; color: #888; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--rule);
+    margin-top: 0;
+    padding: 2rem 2rem;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  footer a { color: var(--sky); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  .footer-press {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--ink);
+    margin-bottom: 0.4rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <p class="press-name">Claverton Press</p>
+    <h1>Smarter Marking<br>with <em>Excel</em></h1>
+    <p class="subtitle">Rubrics, Feedback and Workflow for the Overwhelmed Educator</p>
+    <div class="header-cta">
+      <a href="#download" class="btn-primary">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M8 2v8M5 7l3 3 3-3"/><path d="M2 12h12"/></svg>
+        Get the template
+      </a>
+      <a href="#about" class="btn-secondary">About the book</a>
+    </div>
+  </div>
+</header>
+
+<div class="series-bar">
+  <strong>Book One</strong> of the Automated Marking Series
+</div>
+
+<main>
+
+  <section class="about" id="about">
+    <div class="about-text">
+      <h2>Marking shouldn't take longer than the teaching did.</h2>
+      <p>This book is a practical guide for educators at every level — from further education to postgraduate — who want to use Excel to build consistent, personalised feedback without spending their evenings copy-pasting the same sentences into a dozen submission boxes.</p>
+      <p>The approach is deliberately low-tech and built to last. No subscriptions, no cloud dependencies, no coding required. Just a spreadsheet that does the heavy lifting, and enough space left for you to make the feedback genuinely yours.</p>
+    </div>
+    <div class="what-you-get">
+      <h3>What's here for you</h3>
+      <ul>
+        <li>A ready-to-use marking spreadsheet template, free to download</li>
+        <li>Step-by-step guidance on building your own rubric engine</li>
+        <li>A comment bank approach that saves time without sounding robotic</li>
+        <li>The "leave a gap" method — automation that keeps your voice in the feedback</li>
+        <li>Conditional formatting guardrails to catch mistakes before they reach students</li>
+        <li>Works with any subject, any level, any institution</li>
+      </ul>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="download-section" id="download">
+    <p class="section-label">Free resources</p>
+    <h2>Downloads</h2>
+    <p>Everything you need to get started alongside the book. No sign-in required.</p>
+    <div class="download-cards">
+
+      <div class="download-card">
+        <span class="card-tag tag-available">Available</span>
+        <h4>Marking Template Spreadsheet</h4>
+        <p>The companion Excel file — a clean, generic exemplar built around a fictional student and a plain report rubric. Ready to adapt to your own assessment.</p>
+        <a href="downloads/claverton-marking-template.xlsx" class="download-link">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v8M5 7l3 3 3-3"/><path d="M2 12h12"/></svg>
+          Download .xlsx
+        </a>
+      </div>
+
+      <div class="download-card coming-soon">
+        <span class="card-tag tag-soon">Coming soon</span>
+        <h4>Quick-Start Guide</h4>
+        <p>A two-page PDF walkthrough for readers who want to get the spreadsheet running before they've finished Chapter 1.</p>
+        <span class="download-link" style="color: var(--text-muted); cursor: default;">In preparation</span>
+      </div>
+
+      <div class="download-card coming-soon">
+        <span class="card-tag tag-soon">Coming soon</span>
+        <h4>Formula Reference Card</h4>
+        <p>Every formula used in the book, with plain-English explanations. Print it, pin it up, refer to it as you build.</p>
+        <span class="download-link" style="color: var(--text-muted); cursor: default;">In preparation</span>
+      </div>
+
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <div class="mailing-section" id="contact">
+    <div class="mailing-inner">
+      <h2>Stay in the loop</h2>
+      <p>Leave your email address and I'll let you know when new downloads are available, when the book is published, and when Books Two and Three are on the way. Nothing else — no newsletter, no marketing.</p>
+      <div class="mailing-form">
+        <input type="email" placeholder="your@email.address">
+        <button type="button">Notify me</button>
+      </div>
+      <p class="form-note"><!-- Mailing list provider link goes here --></p>
+    </div>
+  </div>
+
+  <section class="series-section" id="series">
+    <p class="section-label">The series</p>
+    <h2>The Automated Marking Series</h2>
+    <p>Three books, one progression — from spreadsheet basics to full automation.</p>
+    <div class="series-books">
+
+      <div class="series-book current">
+        <div class="book-num">1</div>
+        <div class="book-info">
+          <h4>Smarter Marking with Excel: Rubrics, Feedback and Workflow for the Overwhelmed Educator</h4>
+          <p>The foundation. Build a marking engine in Excel that generates consistent, paste-ready feedback while keeping your own voice in the loop.</p>
+        </div>
+        <span class="book-status status-now">This book</span>
+      </div>
+
+      <div class="series-book">
+        <div class="book-num">2</div>
+        <div class="book-info">
+          <h4>From Spreadsheet to Script: Gentle Automation for Educators Who Aren't Programmers</h4>
+          <p>Take the Excel foundation further with simple scripting — moving files, generating documents, automating repetitive tasks. No prior coding experience needed.</p>
+        </div>
+        <span class="book-status status-soon">Coming</span>
+      </div>
+
+      <div class="series-book">
+        <div class="book-num">3</div>
+        <div class="book-info">
+          <h4>Private AI for Marking: Local LLMs, GDPR and the Automated Workflow</h4>
+          <p>Bring AI into the marking process without sending student data to the cloud. Local models, privacy compliance, and a workflow that remains firmly in your hands.</p>
+        </div>
+        <span class="book-status status-soon">Coming</span>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p class="footer-press">Claverton Press</p>
+  <p>Published in the United Kingdom &nbsp;·&nbsp; <a href="mailto:claverton.press@gmail.com">Contact</a></p>
+</footer>
+
+</body>
+</html>
